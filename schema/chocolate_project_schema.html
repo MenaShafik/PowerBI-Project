@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍫 Chocolate Sales — Full Project Schema</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Space+Mono:wght@400;700&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #0e0b08;
+  --paper: #faf6ef;
+  --cream: #f0e8d8;
+  --warm: #e8dcc8;
+  --gold: #b8860b;
+  --gold2: #d4a017;
+  --choc: #3d1c02;
+  --choc2: #5c2d0a;
+  --choc3: #7a3f14;
+  --rust: #8b3a1a;
+  --sage: #4a6741;
+  --slate: #3a4a5a;
+  --rose: #8b3a4a;
+  --teal: #2a6b6b;
+
+  --sales-c: #5c2d0a;
+  --products-c: #2a6b6b;
+  --stores-c: #3a4a5a;
+  --customers-c: #6b3a5c;
+  --calendar-c: #4a6741;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Manrope', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── NOISE TEXTURE OVERLAY ── */
+body::before {
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events:none;
+  z-index:0;
+}
+
+/* ── HERO ── */
+.hero {
+  position: relative;
+  padding: 64px 48px 48px;
+  background: var(--choc);
+  overflow: hidden;
+  z-index: 1;
+}
+
+.hero::before {
+  content:'';
+  position:absolute;
+  top:-80px; right:-80px;
+  width:400px; height:400px;
+  background: radial-gradient(circle, #d4a01720 0%, transparent 70%);
+  pointer-events:none;
+}
+.hero::after {
+  content:'';
+  position:absolute;
+  bottom:-40px; left:20%;
+  width:600px; height:2px;
+  background: linear-gradient(90deg, transparent, var(--gold2), transparent);
+}
+
+.hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-bottom: 40px;
+}
+
+.project-label {
+  font-family: 'Space Mono', monospace;
+  font-size: .68rem;
+  color: var(--gold2);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  opacity: .8;
+}
+
+.hero h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(2rem, 5vw, 3.6rem);
+  color: var(--paper);
+  line-height: 1.1;
+  font-style: italic;
+}
+.hero h1 span { color: var(--gold2); font-style: normal; }
+
+.hero-sub {
+  margin-top: 14px;
+  color: #c8b89880;
+  font-size: .9rem;
+  font-weight: 300;
+  max-width: 480px;
+  line-height: 1.7;
+}
+
+/* KPI pills */
+.kpi-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.kpi-pill {
+  background: #ffffff0c;
+  border: 1px solid #ffffff18;
+  border-radius: 6px;
+  padding: 10px 18px;
+  text-align: center;
+  backdrop-filter: blur(4px);
+}
+.kpi-pill .v {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.4rem;
+  color: var(--gold2);
+  display: block;
+}
+.kpi-pill .l {
+  font-size: .66rem;
+  color: #c8b89870;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  margin-top: 2px;
+}
+
+/* ── MAIN CONTENT ── */
+.main {
+  position: relative;
+  z-index: 1;
+  padding: 0 32px 80px;
+}
+
+/* ── SECTION TITLE ── */
+.sec-title {
+  font-family: 'Space Mono', monospace;
+  font-size: .68rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--gold);
+  padding: 40px 0 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.sec-title::after {
+  content:'';
+  flex:1;
+  height:1px;
+  background: linear-gradient(90deg, var(--gold)40, transparent);
+}
+
+/* ── STAR SCHEMA DIAGRAM ── */
+.schema-diagram {
+  position: relative;
+  margin: 0 auto 60px;
+  max-width: 1000px;
+}
+
+.schema-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr 1fr;
+  grid-template-rows: auto auto auto;
+  gap: 20px;
+  align-items: center;
+  justify-items: center;
+}
+
+/* Table card */
+.tcard {
+  width: 100%;
+  max-width: 260px;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 8px 32px #00000018, 0 2px 8px #00000010;
+  transition: transform .25s, box-shadow .25s;
+  animation: cardIn .6s ease both;
+}
+.tcard:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 48px #00000025;
+}
+
+@keyframes cardIn {
+  from { opacity:0; transform:translateY(20px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+.tcard-head {
+  padding: 14px 16px 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tcard-head .icon { font-size: 1rem; }
+.tcard-head .name {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.1rem;
+}
+.tcard-head .badge {
+  margin-left: auto;
+  font-family: 'Space Mono', monospace;
+  font-size: .58rem;
+  padding: 2px 7px;
+  border-radius: 999px;
+  opacity: .85;
+}
+
+.tcard-body { padding: 0 0 12px; }
+
+.field-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 16px;
+  font-size: .78rem;
+  border-top: 1px solid #00000008;
+  transition: background .15s;
+}
+.field-row:hover { background: #00000006; }
+
+.field-type {
+  font-family: 'Space Mono', monospace;
+  font-size: .6rem;
+  padding: 1px 5px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+.ft-key  { background: #d4a01720; color: #9b6f00; border:1px solid #d4a01740; }
+.ft-fk   { background: #2a6b6b20; color: #1a5555; border:1px solid #2a6b6b40; }
+.ft-num  { background: #3a4a5a18; color: #2a3a4a; border:1px solid #3a4a5a30; }
+.ft-txt  { background: #4a674118; color: #2a4a22; border:1px solid #4a674130; }
+.ft-date { background: #6b3a5c18; color: #4a1a3a; border:1px solid #6b3a5c30; }
+.ft-bool { background: #8b3a1a18; color: #5a1a00; border:1px solid #8b3a1a30; }
+.ft-calc { background: #b8860b18; color: #7a5800; border:1px solid #b8860b30; }
+
+.field-name { font-weight: 500; flex: 1; }
+.field-note { font-size: .65rem; color: #88888888; font-style: italic; }
+
+/* FACT table — center, bigger */
+.tcard.fact { max-width: 290px; }
+
+/* Color themes per table */
+.tcard.sales     { --tc: var(--sales-c); }
+.tcard.products  { --tc: var(--products-c); }
+.tcard.stores    { --tc: var(--stores-c); }
+.tcard.customers { --tc: var(--customers-c); }
+.tcard.calendar  { --tc: var(--calendar-c); }
+
+.tcard .tcard-head { background: var(--tc); }
+.tcard .tcard-head .name { color: white; }
+.tcard .tcard-head .icon { filter: brightness(2); }
+.tcard .tcard-head .badge { background: #ffffff20; color: #ffffffcc; border:1px solid #ffffff25; }
+.tcard .tcard-body { background: white; }
+
+/* RELATIONSHIP LINES (pure CSS arrows) */
+.rel-label {
+  text-align: center;
+  font-family: 'Space Mono', monospace;
+  font-size: .62rem;
+  color: var(--gold);
+  letter-spacing: 1px;
+  padding: 4px 0;
+}
+
+/* grid placement */
+.pos-stores    { grid-column:1; grid-row:1; animation-delay:.1s; }
+.pos-products  { grid-column:2; grid-row:1; animation-delay:.2s; }
+.pos-customers { grid-column:3; grid-row:1; animation-delay:.3s; }
+.pos-rel-top   { grid-column:2; grid-row:2; }
+.pos-sales     { grid-column:2; grid-row:2; animation-delay:.4s; }
+.pos-calendar  { grid-column:1; grid-row:3; animation-delay:.5s; }
+.pos-spacer    { grid-column:2; grid-row:3; }
+
+/* connector arrows between cards */
+.connectors {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+/* ── PHASE PIPELINE ── */
+.pipeline {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 48px;
+}
+
+.phase-card {
+  background: white;
+  border: 1px solid var(--warm);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 12px #00000008;
+  animation: cardIn .6s ease both;
+}
+
+.phase-head {
+  padding: 14px 16px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.phase-head .ph-icon { font-size: 1.2rem; }
+.phase-head .ph-num {
+  font-family: 'Space Mono', monospace;
+  font-size: .65rem;
+  color: white;
+  background: var(--ink);
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+.phase-head .ph-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.phase-body { padding: 12px 16px 16px; border-top: 1px solid var(--warm); }
+
+.phase-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 5px 0;
+  font-size: .8rem;
+  line-height: 1.5;
+  color: #444;
+  border-bottom: 1px dashed #f0e8d8;
+}
+.phase-item:last-child { border-bottom: none; }
+.phase-item .dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  margin-top: 6px;
+  flex-shrink: 0;
+}
+.phase-item strong { color: var(--ink); font-weight: 600; }
+.phase-item .tag {
+  display: inline-block;
+  background: #f0e8d8;
+  border-radius: 3px;
+  padding: 0px 5px;
+  font-family: 'Space Mono', monospace;
+  font-size: .65rem;
+  color: var(--choc2);
+  margin-left: 2px;
+}
+
+/* phase colors */
+.phase-card.p1 .phase-head { background: #5c2d0a12; border-bottom: 2px solid var(--choc2); }
+.phase-card.p1 .dot { background: var(--choc2); }
+.phase-card.p2 .phase-head { background: #2a6b6b12; border-bottom: 2px solid var(--teal); }
+.phase-card.p2 .dot { background: var(--teal); }
+.phase-card.p3 .phase-head { background: #4a674112; border-bottom: 2px solid var(--sage); }
+.phase-card.p3 .dot { background: var(--sage); }
+.phase-card.p4 .phase-head { background: #b8860b12; border-bottom: 2px solid var(--gold); }
+.phase-card.p4 .dot { background: var(--gold); }
+.phase-card.p5 .phase-head { background: #6b3a5c12; border-bottom: 2px solid var(--rose); }
+.phase-card.p5 .dot { background: var(--rose); }
+
+/* ── QUALITY FLAGS ── */
+.quality-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+  margin-bottom: 48px;
+}
+
+.qflag {
+  background: white;
+  border-radius: 10px;
+  padding: 16px 18px;
+  border: 1px solid var(--warm);
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  box-shadow: 0 2px 8px #00000006;
+  animation: cardIn .6s ease both;
+}
+.qflag .qicon { font-size: 1.4rem; flex-shrink: 0; margin-top: 2px; }
+.qflag .qtitle { font-weight: 700; font-size: .88rem; margin-bottom: 4px; }
+.qflag .qdesc { font-size: .78rem; color: #666; line-height: 1.55; }
+.qflag .qstat {
+  margin-top: 6px;
+  display: inline-block;
+  font-family: 'Space Mono', monospace;
+  font-size: .65rem;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+.stat-warn  { background: #fff3cd; color: #856404; border: 1px solid #ffc10740; }
+.stat-ok    { background: #d4edda; color: #155724; border: 1px solid #28a74540; }
+.stat-fixed { background: #cce5ff; color: #004085; border: 1px solid #004cff40; }
+.stat-info  { background: #f0e8d8; color: #5c2d0a; border: 1px solid #b8860b40; }
+
+/* ── FORMULAS ── */
+.formula-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+  margin-bottom: 48px;
+}
+
+.formula-card {
+  background: var(--choc);
+  border-radius: 10px;
+  padding: 16px 18px;
+  animation: cardIn .5s ease both;
+}
+.formula-label {
+  font-family: 'Space Mono', monospace;
+  font-size: .62rem;
+  color: var(--gold2);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  opacity: .7;
+}
+.formula-name {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.05rem;
+  color: white;
+  margin-bottom: 8px;
+}
+.formula-code {
+  background: #00000030;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-family: 'Space Mono', monospace;
+  font-size: .72rem;
+  color: var(--gold2);
+  line-height: 1.6;
+  border-left: 2px solid var(--gold);
+}
+.formula-result {
+  margin-top: 8px;
+  font-size: .75rem;
+  color: #c8b89880;
+}
+.formula-result span { color: var(--gold2); font-weight: 600; }
+
+/* ── RELATIONSHIP TABLE ── */
+.rel-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 12px #00000008;
+  margin-bottom: 48px;
+  font-size: .82rem;
+}
+.rel-table thead th {
+  background: var(--choc);
+  color: var(--gold2);
+  padding: 12px 16px;
+  text-align: left;
+  font-family: 'Space Mono', monospace;
+  font-size: .65rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+.rel-table tbody tr { border-top: 1px solid var(--warm); transition: background .15s; }
+.rel-table tbody tr:hover { background: #faf6ef; }
+.rel-table td { padding: 11px 16px; vertical-align: middle; }
+.rel-table .from { font-weight: 700; color: var(--choc2); }
+.rel-table .arrow { color: var(--gold); font-family: 'Space Mono', monospace; text-align:center; }
+.rel-table .to { font-weight: 700; }
+.rel-table .cardinality {
+  font-family: 'Space Mono', monospace;
+  font-size: .7rem;
+  background: var(--cream);
+  padding: 2px 8px;
+  border-radius: 4px;
+  color: var(--choc2);
+}
+.rel-table .key-col { font-family: 'Space Mono', monospace; font-size: .72rem; color: #666; }
+
+/* ── FOOTER ── */
+.footer {
+  background: var(--choc);
+  padding: 32px 48px;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+}
+.footer p { color: #c8b89860; font-size: .78rem; }
+.footer p span { color: var(--gold2); }
+
+/* animations stagger */
+.phase-card:nth-child(1){animation-delay:.05s}
+.phase-card:nth-child(2){animation-delay:.12s}
+.phase-card:nth-child(3){animation-delay:.18s}
+.phase-card:nth-child(4){animation-delay:.25s}
+.phase-card:nth-child(5){animation-delay:.32s}
+.qflag:nth-child(1){animation-delay:.05s}
+.qflag:nth-child(2){animation-delay:.1s}
+.qflag:nth-child(3){animation-delay:.15s}
+.qflag:nth-child(4){animation-delay:.2s}
+.qflag:nth-child(5){animation-delay:.25s}
+.qflag:nth-child(6){animation-delay:.3s}
+.formula-card:nth-child(1){animation-delay:.05s}
+.formula-card:nth-child(2){animation-delay:.12s}
+.formula-card:nth-child(3){animation-delay:.18s}
+.formula-card:nth-child(4){animation-delay:.25s}
+
+@media(max-width:700px){
+  .hero{padding:36px 20px 36px;}
+  .main{padding:0 16px 60px;}
+  .schema-grid{grid-template-columns:1fr;grid-template-rows:auto;}
+  .pos-stores,.pos-products,.pos-customers,.pos-sales,.pos-calendar{
+    grid-column:1;grid-row:auto;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════ HERO ═══════════════════ -->
+<div class="hero">
+  <div class="hero-top">
+    <div>
+      <div class="project-label">🍫 Data Analytics Project · 2023–2024</div>
+      <h1>Chocolate Sales<br><span>Full Project Schema</span></h1>
+      <p class="hero-sub">A complete star-schema data model — cleaned, engineered, and ready for Power BI analysis across 6 countries, 6 brands, and 1 million orders.</p>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi-pill"><span class="v">1M</span><span class="l">Orders</span></div>
+      <div class="kpi-pill"><span class="v">$25.5M</span><span class="l">Revenue</span></div>
+      <div class="kpi-pill"><span class="v">40%</span><span class="l">Margin</span></div>
+      <div class="kpi-pill"><span class="v">50K</span><span class="l">Customers</span></div>
+      <div class="kpi-pill"><span class="v">100</span><span class="l">Stores</span></div>
+      <div class="kpi-pill"><span class="v">200</span><span class="l">Products</span></div>
+      <div class="kpi-pill"><span class="v">6</span><span class="l">Countries</span></div>
+      <div class="kpi-pill"><span class="v">6</span><span class="l">Brands</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ MAIN ═══════════════════ -->
+<div class="main">
+
+  <!-- ── SCHEMA DIAGRAM ── -->
+  <div class="sec-title">01 · Star Schema Model</div>
+
+  <div class="schema-diagram">
+    <div class="schema-grid">
+
+      <!-- STORES -->
+      <div class="tcard stores pos-stores">
+        <div class="tcard-head">
+          <span class="icon">🏪</span>
+          <span class="name">Stores</span>
+          <span class="badge">DIM · 100 rows</span>
+        </div>
+        <div class="tcard-body">
+          <div class="field-row"><span class="field-type ft-key">PK</span><span class="field-name">store_id</span></div>
+          <div class="field-row"><span class="field-type ft-txt">TXT</span><span class="field-name">store_name</span></div>
+          <div class="field-row"><span class="field-type ft-txt">TXT</span><span class="field-name">city</span></div>
+          <div class="field-row"><span class="field-type ft-txt">TXT</span><span class="field-name">country</span><span class="field-note">6 countries</span></div>
+          <div class="field-row"><span class="field-type ft-txt">TXT</span><span class="field-name">store_type</span><span class="field-note">Mall/Airport/Online/Retail</span></div>
+        </div>
+      </div>
+
+      <!-- PRODUCTS -->
+      <div class="tcard products pos-products">
+        <div class="tcard-head">
+          <span class="icon">🍫</span>
+          <span class="name">Products</span>
+          <span class="badge">DIM · 200 rows</span>
+        </div>
+        <div class="tcard-body">
+          <div class="field-row"><span class="field-type ft-key">PK</span><span class="field-name">product_id</span></div>
+          <div class="field-row"><span class="field-type ft-txt">TXT</span><span class="field-name">product_name</span></div>
+          <div class="field-row"><span class="field-type ft-txt">TXT</span><span class="field-name">brand</span><span class="field-note">6 brands</span></div>
+          <div class="field-row"><span class="field-type ft-txt">TXT</span><span class="field-name">category</span><span class="field-note">5 types</span></div>
+          <div class="field-row"><span class="field-type ft-num">NUM</span><span class="field-name">weight_g</span><span class="field-note">50–200g</span></div>
+          <div class="field-row"><span class="field-type ft-num">NUM</span><span class="field-name">cocoa_percent</span><span class="field-note">50%–90%</span></div>
+        </div>
+      </div>
+
+      <!-- CUSTOMERS -->
+      <div class="tcard customers pos-customers">
+        <div class="tcard-head">
+          <span class="icon">👥</span>
+          <span class="name">Customers</span>
+          <span class="badge">DIM · 50K rows</span>
+        </div>
+        <div class="tcard-body">
+          <div class="field-row"><span class="field-type ft-key">PK</span><span class="field-name">customer_id</span></div>
+          <div class="field-row"><span class="field-type ft-num">NUM</span><span class="field-name">age</span><span class="field-note">18–70 yrs</span></div>
+          <div class="field-row"><span class="field-type ft-txt">TXT</span><span class="field-name">gender</span><span class="field-note">Male / Female</span></div>
+          <div class="field-row"><span class="field-type ft-date">DATE</span><span class="field-name">join_date</span></div>
+          <div class="field-row"><span class="field-type ft-bool">BOOL</span><span class="field-name">loyalty_member</span><span class="field-note">0 or 1</span></div>
+        </div>
+      </div>
+
+      <!-- SALES FACT (center) -->
+      <div class="tcard sales fact pos-sales" style="grid-column:2;grid-row:2;">
+        <div class="tcard-head">
+          <span class="icon">💰</span>
+          <span class="name">Sales — FACT TABLE</span>
+          <span class="badge">FACT · 1M rows</span>
+        </div>
+        <div class="tcard-body">
+          <div class="field-row"><span class="field-type ft-key">PK</span><span class="field-name">order_id</span></div>
+          <div class="field-row"><span class="field-type ft-date">DATE</span><span class="field-name">order_date</span><span class="field-note">2023-01-01 → 2024-12-31</span></div>
+          <div class="field-row"><span class="field-type ft-fk">FK</span><span class="field-name">product_id</span><span class="field-note">→ Products</span></div>
+          <div class="field-row"><span class="field-type ft-fk">FK</span><span class="field-name">store_id</span><span class="field-note">→ Stores</span></div>
+          <div class="field-row"><span class="field-type ft-fk">FK</span><span class="field-name">customer_id</span><span class="field-note">→ Customers</span></div>
+          <div class="field-row"><span class="field-type ft-num">NUM</span><span class="field-name">quantity</span><span class="field-note">1 – 5 units</span></div>
+          <div class="field-row"><span class="field-type ft-num">NUM</span><span class="field-name">unit_price</span></div>
+          <div class="field-row"><span class="field-type ft-num">NUM</span><span class="field-name">discount</span><span class="field-note">0 / 0.10 / 0.15 / 0.20</span></div>
+          <div class="field-row"><span class="field-type ft-calc">CALC</span><span class="field-name">revenue</span><span class="field-note">qty × price × (1−disc)</span></div>
+          <div class="field-row"><span class="field-type ft-calc">CALC</span><span class="field-name">cost</span></div>
+          <div class="field-row"><span class="field-type ft-calc">CALC</span><span class="field-name">profit</span><span class="field-note">revenue − cost</span></div>
+          <!-- engineered -->
+          <div class="field-row" style="background:#fff8ee;"><span class="field-type ft-calc">NEW</span><span class="field-name">Day</span><span class="field-note">extracted from order_date</span></div>
+          <div class="field-row" style="background:#fff8ee;"><span class="field-type ft-calc">NEW</span><span class="field-name">Month</span><span class="field-note">extracted from order_date</span></div>
+        </div>
+      </div>
+
+      <!-- CALENDAR -->
+      <div class="tcard calendar pos-calendar" style="grid-column:1;grid-row:3;">
+        <div class="tcard-head">
+          <span class="icon">📅</span>
+          <span class="name">Calendar</span>
+          <span class="badge">DIM · 731 rows</span>
+        </div>
+        <div class="tcard-body">
+          <div class="field-row"><span class="field-type ft-key">PK</span><span class="field-name">date</span><span class="field-note">2023-01-01 → 2024-12-31</span></div>
+          <div class="field-row"><span class="field-type ft-num">NUM</span><span class="field-name">year</span><span class="field-note">2023 or 2024</span></div>
+          <div class="field-row"><span class="field-type ft-num">NUM</span><span class="field-name">month</span><span class="field-note">1 – 12</span></div>
+          <div class="field-row"><span class="field-type ft-txt">TXT</span><span class="field-name">season</span><span class="field-note">Winter/Spring/Summer/Autumn</span></div>
+          <div class="field-row"><span class="field-type ft-txt">TXT</span><span class="field-name">day_name</span><span class="field-note">Mon–Sun (engineered)</span></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Relationship direction indicators -->
+    <div style="display:flex;justify-content:center;gap:24px;margin-top:20px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:8px;font-size:.75rem;color:#666;">
+        <span style="width:32px;height:2px;background:var(--gold);display:block;"></span>
+        <span>1 : Many (Dimension → Fact)</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;font-size:.75rem;color:#666;">
+        <span style="font-family:'Space Mono',monospace;background:var(--cream);padding:1px 6px;border-radius:3px;font-size:.65rem;color:var(--choc2);">FK</span>
+        <span>Foreign Key in Sales</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;font-size:.75rem;color:#666;">
+        <span style="background:#fff8ee;border:1px solid var(--gold);padding:1px 6px;border-radius:3px;font-family:'Space Mono',monospace;font-size:.65rem;color:var(--gold);">NEW</span>
+        <span>Feature-engineered column</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── RELATIONSHIPS ── -->
+  <div class="sec-title">02 · Table Relationships</div>
+
+  <table class="rel-table">
+    <thead>
+      <tr>
+        <th>From (Dimension)</th>
+        <th style="text-align:center">Direction</th>
+        <th>To (Fact)</th>
+        <th>Cardinality</th>
+        <th>Join Key</th>
+        <th>Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="from">📅 Calendar</td>
+        <td class="arrow">──────→</td>
+        <td class="to">💰 Sales</td>
+        <td><span class="cardinality">1 : Many</span></td>
+        <td class="key-col">date = order_date</td>
+        <td style="font-size:.75rem;color:#666;">Enables time intelligence — YTD, MTD, trend analysis</td>
+      </tr>
+      <tr>
+        <td class="from">🍫 Products</td>
+        <td class="arrow">──────→</td>
+        <td class="to">💰 Sales</td>
+        <td><span class="cardinality">1 : Many</span></td>
+        <td class="key-col">product_id = product_id</td>
+        <td style="font-size:.75rem;color:#666;">⚠️ 9,764 rows (1%) had bad IDs (P0000, P0201) — cleaned</td>
+      </tr>
+      <tr>
+        <td class="from">🏪 Stores</td>
+        <td class="arrow">──────→</td>
+        <td class="to">💰 Sales</td>
+        <td><span class="cardinality">1 : Many</span></td>
+        <td class="key-col">store_id = store_id</td>
+        <td style="font-size:.75rem;color:#666;">Enables geo analysis — country, city, store type breakdown</td>
+      </tr>
+      <tr>
+        <td class="from">👥 Customers</td>
+        <td class="arrow">──────→</td>
+        <td class="to">💰 Sales</td>
+        <td><span class="cardinality">1 : Many</span></td>
+        <td class="key-col">customer_id = customer_id</td>
+        <td style="font-size:.75rem;color:#666;">Enables segmentation by age, gender, loyalty status</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ── DATA QUALITY ── -->
+  <div class="sec-title">03 · Data Quality Findings & Fixes</div>
+
+  <div class="quality-grid">
+
+    <div class="qflag">
+      <span class="qicon">⚠️</span>
+      <div>
+        <div class="qtitle">Orphan Product IDs in Sales</div>
+        <div class="qdesc">Sales contained 2 invalid product IDs (<strong>P0000</strong> and <strong>P0201</strong>) that don't exist in the Products table, causing broken joins.</div>
+        <span class="qstat stat-warn">9,764 rows · 1.0% of orders</span>
+        <span class="qstat stat-fixed">Fixed by filtering / flagging</span>
+      </div>
+    </div>
+
+    <div class="qflag">
+      <span class="qicon">🔗</span>
+      <div>
+        <div class="qtitle">Calendar Table — Missing Columns</div>
+        <div class="qdesc">The raw calendar CSV only had a <strong>date</strong> column. Year, month, season, and day_name were all engineered from that single date field in the cleaning phase.</div>
+        <span class="qstat stat-fixed">4 columns engineered</span>
+        <span class="qstat stat-info">731 rows (2 full years)</span>
+      </div>
+    </div>
+
+    <div class="qflag">
+      <span class="qicon">📐</span>
+      <div>
+        <div class="qtitle">Revenue Formula Verified</div>
+        <div class="qdesc">Revenue was validated against the formula: <strong>qty × unit_price × (1 − discount)</strong>. All 1M rows match perfectly — no calculation errors found.</div>
+        <span class="qstat stat-ok">100% accurate</span>
+        <span class="qstat stat-info">Discount levels: 0 / 10% / 15% / 20%</span>
+      </div>
+    </div>
+
+    <div class="qflag">
+      <span class="qicon">💰</span>
+      <div>
+        <div class="qtitle">Profit Formula Verified</div>
+        <div class="qdesc">Profit = Revenue − Cost confirmed across all rows. Profit margin is exactly <strong>40%</strong> globally and consistent across all brands, countries, and store types.</div>
+        <span class="qstat stat-ok">Margin = 40% exact</span>
+        <span class="qstat stat-info">$10.19M total profit</span>
+      </div>
+    </div>
+
+    <div class="qflag">
+      <span class="qicon">📅</span>
+      <div>
+        <div class="qtitle">Sales — Day & Month Columns Added</div>
+        <div class="qdesc">The raw Sales CSV lacked Day and Month columns. Both were extracted from <strong>order_date</strong> as feature engineering and added back to the Sales table for Power BI time slicing.</div>
+        <span class="qstat stat-fixed">2 columns extracted</span>
+        <span class="qstat stat-info">Visible in Power BI schema</span>
+      </div>
+    </div>
+
+    <div class="qflag">
+      <span class="qicon">✅</span>
+      <div>
+        <div class="qtitle">No Nulls in Core Dimensions</div>
+        <div class="qdesc">Products, Stores, and Customers tables had complete data with no missing values. Loyalty_member confirmed binary (0/1). Gender balanced at 50.5% Male / 49.5% Female.</div>
+        <span class="qstat stat-ok">All dimension tables clean</span>
+        <span class="qstat stat-info">50K customers · 100 stores · 200 products</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── FEATURE ENGINEERING ── -->
+  <div class="sec-title">04 · Feature Engineering & Key Formulas</div>
+
+  <div class="formula-grid">
+
+    <div class="formula-card">
+      <div class="formula-label">Revenue Calculation</div>
+      <div class="formula-name">Revenue Formula</div>
+      <div class="formula-code">revenue = quantity × unit_price<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;× (1 − discount)</div>
+      <div class="formula-result">Verified on all <span>1,000,000</span> rows. Range: $2.89 – $74.90</div>
+    </div>
+
+    <div class="formula-card">
+      <div class="formula-label">Profit Calculation</div>
+      <div class="formula-name">Profit Formula</div>
+      <div class="formula-code">profit = revenue − cost<br><br>profit_margin = profit / revenue</div>
+      <div class="formula-result">Global margin = <span>40.0%</span> exact · Range: $0.94 – $37.23</div>
+    </div>
+
+    <div class="formula-card">
+      <div class="formula-label">Calendar Engineering</div>
+      <div class="formula-name">Date Feature Extraction</div>
+      <div class="formula-code">df['year']     = df['date'].dt.year<br>df['month']    = df['date'].dt.month<br>df['day_name'] = df['date'].dt.day_name()<br>df['season']   = map(month → season)</div>
+      <div class="formula-result">Covers <span>2023-01-01</span> to <span>2024-12-31</span> · 731 calendar days</div>
+    </div>
+
+    <div class="formula-card">
+      <div class="formula-label">Sales Table Engineering</div>
+      <div class="formula-name">Day & Month Extraction</div>
+      <div class="formula-code">df['Day']   = df['order_date'].dt.day<br>df['Month'] = df['order_date'].dt.month<br><br># Visible in Power BI Sales table</div>
+      <div class="formula-result">Both columns appear as <span>Σ Day</span> and <span>Σ Month</span> in schema</div>
+    </div>
+
+  </div>
+
+  <!-- ── PROJECT PIPELINE ── -->
+  <div class="sec-title">05 · Project Pipeline — End to End</div>
+
+  <div class="pipeline">
+
+    <div class="phase-card p1">
+      <div class="phase-head">
+        <span class="ph-icon">📥</span>
+        <span class="ph-num">01</span>
+        <span class="ph-title">Data Collection</span>
+      </div>
+      <div class="phase-body">
+        <div class="phase-item"><span class="dot"></span><div><strong>5 CSV files</strong> loaded: Sales, Products, Stores, Customers, Calendar</div></div>
+        <div class="phase-item"><span class="dot"></span><div>Loaded via <span class="tag">pd.read_csv()</span> in Python / Google Colab</div></div>
+        <div class="phase-item"><span class="dot"></span><div>Sales = <strong>1M rows</strong> · Customers = <strong>50K rows</strong></div></div>
+        <div class="phase-item"><span class="dot"></span><div>Inspected with <span class="tag">.head()</span> and <span class="tag">.info()</span></div></div>
+      </div>
+    </div>
+
+    <div class="phase-card p2">
+      <div class="phase-head">
+        <span class="ph-icon">🔍</span>
+        <span class="ph-num">02</span>
+        <span class="ph-title">Data Exploration (EDA)</span>
+      </div>
+      <div class="phase-body">
+        <div class="phase-item"><span class="dot"></span><div>Checked shape, dtypes, null counts per table</div></div>
+        <div class="phase-item"><span class="dot"></span><div>Verified <strong>primary keys</strong> are unique in dimension tables</div></div>
+        <div class="phase-item"><span class="dot"></span><div>Found <strong>P0000, P0201</strong> — orphan IDs in Sales (9,764 rows)</div></div>
+        <div class="phase-item"><span class="dot"></span><div>Checked value ranges: age 18–70, cocoa 50–90%, weight 50–200g</div></div>
+      </div>
+    </div>
+
+    <div class="phase-card p3">
+      <div class="phase-head">
+        <span class="ph-icon">🧹</span>
+        <span class="ph-num">03</span>
+        <span class="ph-title">Data Cleaning</span>
+      </div>
+      <div class="phase-body">
+        <div class="phase-item"><span class="dot"></span><div>Removed / flagged <strong>9,764 bad product_id</strong> rows from Sales</div></div>
+        <div class="phase-item"><span class="dot"></span><div>Verified revenue formula: <span class="tag">qty × price × (1−disc)</span></div></div>
+        <div class="phase-item"><span class="dot"></span><div>Verified profit formula: <span class="tag">revenue − cost</span></div></div>
+        <div class="phase-item"><span class="dot"></span><div>Confirmed consistency between all FK/PK pairs</div></div>
+      </div>
+    </div>
+
+    <div class="phase-card p4">
+      <div class="phase-head">
+        <span class="ph-icon">⚙️</span>
+        <span class="ph-num">04</span>
+        <span class="ph-title">Feature Engineering</span>
+      </div>
+      <div class="phase-body">
+        <div class="phase-item"><span class="dot"></span><div>Calendar: added <strong>year, month, season, day_name</strong> from date</div></div>
+        <div class="phase-item"><span class="dot"></span><div>Sales: extracted <strong>Day</strong> and <strong>Month</strong> columns from order_date</div></div>
+        <div class="phase-item"><span class="dot"></span><div>Season mapping: month 12/1/2 → Winter, etc.</div></div>
+        <div class="phase-item"><span class="dot"></span><div>All new columns visible in final Power BI schema</div></div>
+      </div>
+    </div>
+
+    <div class="phase-card p5">
+      <div class="phase-head">
+        <span class="ph-icon">📊</span>
+        <span class="ph-num">05</span>
+        <span class="ph-title">Power BI Dashboard</span>
+      </div>
+      <div class="phase-body">
+        <div class="phase-item"><span class="dot"></span><div>Star schema built: 1 Fact + 4 Dimensions</div></div>
+        <div class="phase-item"><span class="dot"></span><div>4 join relationships defined (all 1:Many)</div></div>
+        <div class="phase-item"><span class="dot"></span><div>DAX measures: Revenue, Profit, Margin, Avg Order Value</div></div>
+        <div class="phase-item"><span class="dot"></span><div>Visuals: KPI cards, bar/line charts, maps, matrix, donut</div></div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <p>🍫 Chocolate Sales Analytics Project &nbsp;·&nbsp; <span>Star Schema</span> · 5 Tables · 1M Orders · 2023–2024 &nbsp;·&nbsp; Built with Python + Power BI</p>
+</div>
+
+</body>
+</html>

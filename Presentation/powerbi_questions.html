@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Power BI Questions – Chocolate Sales</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #1a0a00;
+    --surface: #2a1200;
+    --surface2: #3a1c05;
+    --gold: #d4952a;
+    --gold-light: #f0b84a;
+    --cream: #f5e6c8;
+    --text: #ede0c8;
+    --muted: #a08060;
+    --accent-blue: #4ab3d4;
+    --accent-green: #5db87a;
+    --accent-pink: #d4607a;
+    --accent-purple: #a070d4;
+    --radius: 10px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding: 40px 24px 80px;
+    background-image:
+      radial-gradient(ellipse at 10% 0%, #3a1c0520 0%, transparent 60%),
+      radial-gradient(ellipse at 90% 100%, #d4952a10 0%, transparent 60%);
+  }
+
+  /* ── HEADER ── */
+  header {
+    text-align: center;
+    margin-bottom: 48px;
+    animation: fadeDown .7s ease both;
+  }
+
+  .logo {
+    font-size: 2.6rem;
+    margin-bottom: 8px;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    color: var(--gold-light);
+    letter-spacing: .5px;
+    line-height: 1.2;
+  }
+
+  .subtitle {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: .95rem;
+    font-weight: 300;
+  }
+
+  .divider {
+    width: 80px;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 18px auto 0;
+    border-radius: 2px;
+  }
+
+  /* ── CATEGORY TAGS ── */
+  .cat-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 36px;
+    animation: fadeUp .6s .2s ease both;
+  }
+
+  .cat-tag {
+    padding: 6px 18px;
+    border-radius: 999px;
+    font-size: .82rem;
+    font-weight: 500;
+    border: 1.5px solid;
+    cursor: pointer;
+    transition: all .2s;
+    user-select: none;
+  }
+  .cat-tag:hover { opacity: .8; transform: translateY(-1px); }
+  .cat-tag.sales    { color: var(--accent-blue);   border-color: var(--accent-blue);   background: #4ab3d415; }
+  .cat-tag.products { color: var(--accent-green);  border-color: var(--accent-green);  background: #5db87a15; }
+  .cat-tag.stores   { color: var(--gold-light);    border-color: var(--gold-light);    background: #f0b84a15; }
+  .cat-tag.customers{ color: var(--accent-pink);   border-color: var(--accent-pink);   background: #d4607a15; }
+  .cat-tag.advanced { color: var(--accent-purple); border-color: var(--accent-purple); background: #a070d415; }
+
+  /* ── SECTION ── */
+  .section {
+    margin-bottom: 40px;
+    animation: fadeUp .6s ease both;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #ffffff12;
+  }
+
+  .section-icon { font-size: 1.4rem; }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  .section-count {
+    margin-left: auto;
+    font-size: .78rem;
+    color: var(--muted);
+    background: #ffffff08;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  /* ── TABLE ── */
+  .tbl-wrap {
+    overflow-x: auto;
+    border-radius: var(--radius);
+    border: 1px solid #ffffff0f;
+    box-shadow: 0 4px 30px #00000050;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .88rem;
+  }
+
+  thead th {
+    background: var(--surface2);
+    padding: 13px 16px;
+    text-align: left;
+    font-weight: 500;
+    font-size: .78rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  tbody tr {
+    border-top: 1px solid #ffffff09;
+    transition: background .15s;
+  }
+  tbody tr:hover { background: #ffffff06; }
+
+  td {
+    padding: 13px 16px;
+    vertical-align: top;
+    line-height: 1.55;
+  }
+
+  /* ── Q NUMBER ── */
+  .q-num {
+    font-weight: 700;
+    font-size: .8rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  /* ── QUESTION TEXT ── */
+  .q-text {
+    font-weight: 500;
+    color: var(--cream);
+  }
+
+  /* ── VISUAL TYPE ── */
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: .75rem;
+    font-weight: 500;
+    white-space: nowrap;
+    margin: 2px 2px 2px 0;
+  }
+  .badge-bar    { background: #4ab3d420; color: var(--accent-blue); border:1px solid #4ab3d440; }
+  .badge-line   { background: #5db87a20; color: var(--accent-green); border:1px solid #5db87a40; }
+  .badge-card   { background: #f0b84a20; color: var(--gold-light); border:1px solid #f0b84a40; }
+  .badge-pie    { background: #d4607a20; color: var(--accent-pink); border:1px solid #d4607a40; }
+  .badge-matrix { background: #a070d420; color: var(--accent-purple); border:1px solid #a070d440; }
+  .badge-scatter{ background: #d4952a20; color: var(--gold); border:1px solid #d4952a40; }
+  .badge-map    { background: #40b0a020; color: #40d0b0; border:1px solid #40d0b040; }
+  .badge-gauge  { background: #e0804020; color: #e09060; border:1px solid #e0804040; }
+
+  /* ── HOW TO ── */
+  .how-to {
+    color: var(--muted);
+    font-size: .83rem;
+    line-height: 1.6;
+  }
+  .how-to strong { color: var(--text); font-weight: 500; }
+  .field {
+    display: inline-block;
+    background: #ffffff0a;
+    border: 1px solid #ffffff15;
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-family: monospace;
+    font-size: .8rem;
+    color: var(--gold-light);
+    margin: 1px 1px;
+  }
+
+  /* ── COLOR ACCENT PER CATEGORY ── */
+  .row-sales td:first-child    { border-left: 3px solid var(--accent-blue); }
+  .row-products td:first-child { border-left: 3px solid var(--accent-green); }
+  .row-stores td:first-child   { border-left: 3px solid var(--gold-light); }
+  .row-customers td:first-child{ border-left: 3px solid var(--accent-pink); }
+  .row-advanced td:first-child { border-left: 3px solid var(--accent-purple); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeDown {
+    from { opacity:0; transform: translateY(-20px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity:0; transform: translateY(16px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+
+  .section:nth-child(1) { animation-delay: .1s; }
+  .section:nth-child(2) { animation-delay: .2s; }
+  .section:nth-child(3) { animation-delay: .3s; }
+  .section:nth-child(4) { animation-delay: .4s; }
+  .section:nth-child(5) { animation-delay: .5s; }
+
+  /* responsive */
+  @media (max-width: 640px) {
+    td, th { padding: 10px 10px; }
+    .how-to { font-size: .78rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🍫</div>
+  <h1>Power BI Questions Guide</h1>
+  <p class="subtitle">Chocolate Sales Analytics — All Questions + How to Build Them</p>
+  <div class="divider"></div>
+</header>
+
+<div class="cat-nav">
+  <span class="cat-tag sales">💵 Sales & Profit</span>
+  <span class="cat-tag products">🍫 Products</span>
+  <span class="cat-tag stores">🏪 Stores</span>
+  <span class="cat-tag customers">👥 Customers</span>
+  <span class="cat-tag advanced">🎯 Advanced</span>
+</div>
+
+<!-- ════════════════════════════════
+     SECTION 1 — SALES & PROFIT
+     ════════════════════════════════ -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-icon">💵</span>
+    <span class="section-title" style="color:var(--accent-blue)">Sales & Profit</span>
+    <span class="section-count">5 questions</span>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Question</th>
+          <th>Visual Type</th>
+          <th>How to Build It</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="row-sales">
+          <td class="q-num">S1</td>
+          <td class="q-text">What is the total revenue and total profit?</td>
+          <td><span class="badge badge-card">Card</span></td>
+          <td class="how-to">
+            Insert a <strong>Card</strong> visual.<br>
+            Drag <span class="field">revenue</span> → Value (SUM).<br>
+            Repeat with a second Card for <span class="field">profit</span>.
+          </td>
+        </tr>
+        <tr class="row-sales">
+          <td class="q-num">S2</td>
+          <td class="q-text">What is the overall profit margin?</td>
+          <td><span class="badge badge-gauge">Gauge</span> <span class="badge badge-card">Card</span></td>
+          <td class="how-to">
+            Create a <strong>New Measure</strong>:<br>
+            <span class="field">Profit Margin = DIVIDE(SUM(Sales[profit]), SUM(Sales[revenue]))</span><br>
+            Show in a <strong>Card</strong> or <strong>Gauge</strong> visual.
+          </td>
+        </tr>
+        <tr class="row-sales">
+          <td class="q-num">S3</td>
+          <td class="q-text">Which month had the highest sales in 2024?</td>
+          <td><span class="badge badge-bar">Bar Chart</span> <span class="badge badge-line">Line Chart</span></td>
+          <td class="how-to">
+            Use a <strong>Clustered Bar Chart</strong>.<br>
+            X-axis: <span class="field">Calendar[month]</span> &nbsp; Y-axis: SUM(<span class="field">revenue</span>).<br>
+            Add a <strong>Filter</strong> on <span class="field">Calendar[year]</span> = 2024.
+          </td>
+        </tr>
+        <tr class="row-sales">
+          <td class="q-num">S4</td>
+          <td class="q-text">Which season generates the highest revenue?</td>
+          <td><span class="badge badge-bar">Bar Chart</span></td>
+          <td class="how-to">
+            X-axis: <span class="field">Calendar[season]</span> &nbsp; Y-axis: SUM(<span class="field">revenue</span>).<br>
+            Sort descending by revenue.
+          </td>
+        </tr>
+        <tr class="row-sales">
+          <td class="q-num">S5</td>
+          <td class="q-text">How did sales change from 2023 to 2024?</td>
+          <td><span class="badge badge-line">Line Chart</span></td>
+          <td class="how-to">
+            X-axis: <span class="field">Calendar[date]</span> (set to Month level).<br>
+            Y-axis: SUM(<span class="field">revenue</span>).<br>
+            Add <span class="field">Calendar[year]</span> to Legend to compare both years.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+     SECTION 2 — PRODUCTS
+     ════════════════════════════════ -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-icon">🍫</span>
+    <span class="section-title" style="color:var(--accent-green)">Products</span>
+    <span class="section-count">4 questions</span>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Question</th>
+          <th>Visual Type</th>
+          <th>How to Build It</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="row-products">
+          <td class="q-num">P1</td>
+          <td class="q-text">What are the top 5 best-selling products?</td>
+          <td><span class="badge badge-bar">Bar Chart</span></td>
+          <td class="how-to">
+            Y-axis: <span class="field">Products[product_name]</span> &nbsp; X-axis: SUM(<span class="field">quantity</span>).<br>
+            Go to <strong>Filters</strong> pane → Top N → Show top <strong>5</strong> by <span class="field">quantity</span>.
+          </td>
+        </tr>
+        <tr class="row-products">
+          <td class="q-num">P2</td>
+          <td class="q-text">Which brand generates the most profit? (Mars, Cadbury, Hershey)</td>
+          <td><span class="badge badge-bar">Bar Chart</span> <span class="badge badge-pie">Pie Chart</span></td>
+          <td class="how-to">
+            X-axis: <span class="field">Products[brand]</span> &nbsp; Y-axis: SUM(<span class="field">profit</span>).<br>
+            Sort descending to rank brands.
+          </td>
+        </tr>
+        <tr class="row-products">
+          <td class="q-num">P3</td>
+          <td class="q-text">Which product category (Truffle / Praline) drives the highest revenue?</td>
+          <td><span class="badge badge-pie">Donut Chart</span></td>
+          <td class="how-to">
+            Legend: <span class="field">Products[category]</span> &nbsp; Values: SUM(<span class="field">revenue</span>).<br>
+            Use a <strong>Donut Chart</strong> for clear percentage split.
+          </td>
+        </tr>
+        <tr class="row-products">
+          <td class="q-num">P4</td>
+          <td class="q-text">Do products with higher cocoa % generate more profit?</td>
+          <td><span class="badge badge-scatter">Scatter Chart</span></td>
+          <td class="how-to">
+            X-axis: <span class="field">Products[cocoa_percent]</span>.<br>
+            Y-axis: SUM(<span class="field">profit</span>).<br>
+            Values: <span class="field">Products[product_name]</span> — use <strong>Scatter Chart</strong>.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+     SECTION 3 — STORES
+     ════════════════════════════════ -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-icon">🏪</span>
+    <span class="section-title" style="color:var(--gold-light)">Stores</span>
+    <span class="section-count">4 questions</span>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Question</th>
+          <th>Visual Type</th>
+          <th>How to Build It</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="row-stores">
+          <td class="q-num">ST1</td>
+          <td class="q-text">Which country has the highest sales?</td>
+          <td><span class="badge badge-map">Map</span> <span class="badge badge-bar">Bar Chart</span></td>
+          <td class="how-to">
+            Insert a <strong>Map</strong> visual.<br>
+            Location: <span class="field">Stores[country]</span> &nbsp; Bubble Size: SUM(<span class="field">revenue</span>).<br>
+            Or use a Bar Chart: X = <span class="field">country</span>, Y = SUM(<span class="field">revenue</span>).
+          </td>
+        </tr>
+        <tr class="row-stores">
+          <td class="q-num">ST2</td>
+          <td class="q-text">Which store type is the most profitable? (Mall / Airport / Online / Retail)</td>
+          <td><span class="badge badge-pie">Pie Chart</span> <span class="badge badge-bar">Bar Chart</span></td>
+          <td class="how-to">
+            X-axis: <span class="field">Stores[store_type]</span> &nbsp; Y-axis: SUM(<span class="field">profit</span>).<br>
+            Or use a Donut Chart with <span class="field">store_type</span> in Legend.
+          </td>
+        </tr>
+        <tr class="row-stores">
+          <td class="q-num">ST3</td>
+          <td class="q-text">What are the top 10 best-performing stores?</td>
+          <td><span class="badge badge-bar">Bar Chart</span> <span class="badge badge-matrix">Table</span></td>
+          <td class="how-to">
+            Y-axis: <span class="field">Stores[store_name]</span> &nbsp; X-axis: SUM(<span class="field">revenue</span>).<br>
+            Filter panel → Top N → Show top <strong>10</strong> by <span class="field">revenue</span>.
+          </td>
+        </tr>
+        <tr class="row-stores">
+          <td class="q-num">ST4</td>
+          <td class="q-text">Are online sales growing over time?</td>
+          <td><span class="badge badge-line">Line Chart</span></td>
+          <td class="how-to">
+            X-axis: <span class="field">Calendar[date]</span> (Month level).<br>
+            Y-axis: SUM(<span class="field">revenue</span>).<br>
+            Add a <strong>Filter</strong>: <span class="field">Stores[store_type]</span> = "Online".
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+     SECTION 4 — CUSTOMERS
+     ════════════════════════════════ -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-icon">👥</span>
+    <span class="section-title" style="color:var(--accent-pink)">Customers</span>
+    <span class="section-count">4 questions</span>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Question</th>
+          <th>Visual Type</th>
+          <th>How to Build It</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="row-customers">
+          <td class="q-num">C1</td>
+          <td class="q-text">Which age group buys the most?</td>
+          <td><span class="badge badge-bar">Bar Chart</span></td>
+          <td class="how-to">
+            Create a <strong>New Column</strong> for age groups:<br>
+            <span class="field">Age Group = IF(age&lt;30,"18-29", IF(age&lt;45,"30-44","45+"))</span><br>
+            X-axis: <span class="field">Age Group</span> &nbsp; Y-axis: SUM(<span class="field">quantity</span>).
+          </td>
+        </tr>
+        <tr class="row-customers">
+          <td class="q-num">C2</td>
+          <td class="q-text">Do loyalty members buy more than non-members?</td>
+          <td><span class="badge badge-bar">Bar Chart</span> <span class="badge badge-card">Card</span></td>
+          <td class="how-to">
+            X-axis: <span class="field">Customers[loyalty_member]</span> (0 / 1).<br>
+            Y-axis: SUM(<span class="field">quantity</span>) or SUM(<span class="field">revenue</span>).<br>
+            Rename labels: 0 = "Non-member", 1 = "Member".
+          </td>
+        </tr>
+        <tr class="row-customers">
+          <td class="q-num">C3</td>
+          <td class="q-text">What is the spending difference between male and female customers?</td>
+          <td><span class="badge badge-pie">Donut Chart</span> <span class="badge badge-bar">Bar Chart</span></td>
+          <td class="how-to">
+            Legend: <span class="field">Customers[gender]</span> &nbsp; Values: SUM(<span class="field">revenue</span>).<br>
+            Use a <strong>Donut Chart</strong> for % split or Bar Chart for absolute comparison.
+          </td>
+        </tr>
+        <tr class="row-customers">
+          <td class="q-num">C4</td>
+          <td class="q-text">How many new customers join each month?</td>
+          <td><span class="badge badge-line">Line Chart</span> <span class="badge badge-bar">Bar Chart</span></td>
+          <td class="how-to">
+            X-axis: <span class="field">Customers[join_date]</span> (set to Month level).<br>
+            Y-axis: COUNT(<span class="field">customer_id</span>).<br>
+            Use <strong>Line Chart</strong> to show the growth trend.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+     SECTION 5 — ADVANCED
+     ════════════════════════════════ -->
+<div class="section">
+  <div class="section-header">
+    <span class="section-icon">🎯</span>
+    <span class="section-title" style="color:var(--accent-purple)">Advanced</span>
+    <span class="section-count">4 questions</span>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Question</th>
+          <th>Visual Type</th>
+          <th>How to Build It</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="row-advanced">
+          <td class="q-num">A1</td>
+          <td class="q-text">What is the impact of discounts on profit?</td>
+          <td><span class="badge badge-scatter">Scatter Chart</span></td>
+          <td class="how-to">
+            X-axis: <span class="field">Sales[discount]</span> &nbsp; Y-axis: SUM(<span class="field">profit</span>).<br>
+            Values: <span class="field">Products[product_name]</span>.<br>
+            Use a <strong>Scatter Chart</strong> to visualize the correlation.
+          </td>
+        </tr>
+        <tr class="row-advanced">
+          <td class="q-num">A2</td>
+          <td class="q-text">What is the average order value?</td>
+          <td><span class="badge badge-card">Card</span></td>
+          <td class="how-to">
+            Create a <strong>Measure</strong>:<br>
+            <span class="field">Avg Order Value = DIVIDE(SUM(Sales[revenue]), DISTINCTCOUNT(Sales[order_id]))</span><br>
+            Show in a <strong>Card</strong> visual.
+          </td>
+        </tr>
+        <tr class="row-advanced">
+          <td class="q-num">A3</td>
+          <td class="q-text">Which customer segment generates 80% of revenue? (Pareto)</td>
+          <td><span class="badge badge-line">Line + Bar</span></td>
+          <td class="how-to">
+            Build a <strong>Line and Clustered Column Chart</strong>.<br>
+            Bars = SUM(<span class="field">revenue</span>) per customer. Line = running cumulative %.<br>
+            Create cumulative % measure with <span class="field">RANKX</span> + <span class="field">CALCULATE</span> in DAX.
+          </td>
+        </tr>
+        <tr class="row-advanced">
+          <td class="q-num">A4</td>
+          <td class="q-text">Which discounted products are still profitable?</td>
+          <td><span class="badge badge-matrix">Matrix</span> <span class="badge badge-scatter">Scatter</span></td>
+          <td class="how-to">
+            Insert a <strong>Matrix</strong> visual.<br>
+            Rows: <span class="field">Products[product_name]</span>.<br>
+            Values: SUM(<span class="field">discount</span>), SUM(<span class="field">profit</span>).<br>
+            Add <strong>Conditional Formatting</strong> on profit: green = profitable.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div style="text-align:center; margin-top:48px; color:var(--muted); font-size:.8rem; animation:fadeUp .6s .6s ease both;">
+  🍫 Chocolate Sales Analytics &nbsp;·&nbsp; Power BI Dashboard Guide &nbsp;·&nbsp; 21 Questions Total
+</div>
+
+</body>
+</html>

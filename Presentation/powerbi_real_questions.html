@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Power BI – Real Questions from Your Data</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0d0d0d; --s1:#161616; --s2:#1e1e1e; --s3:#262626;
+  --gold:#c8952a; --gold2:#e8b84b;
+  --blue:#3b9edd; --green:#3db87a; --pink:#d45c78; --purple:#9b6fd4; --teal:#2ec4b6;
+  --text:#e8e0d0; --muted:#888070;
+  --r:8px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;padding:36px 20px 80px;min-height:100vh;}
+
+/* header */
+.hdr{text-align:center;margin-bottom:44px;}
+.hdr h1{font-family:'Syne',sans-serif;font-size:clamp(1.6rem,4vw,2.4rem);color:var(--gold2);letter-spacing:-.5px;}
+.hdr p{color:var(--muted);font-size:.88rem;margin-top:8px;}
+.hdr .line{width:60px;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:14px auto 0;border-radius:2px;}
+
+/* kpi strip */
+.kpi-strip{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-bottom:44px;}
+.kpi{background:var(--s2);border:1px solid #ffffff0e;border-radius:var(--r);padding:14px 22px;text-align:center;min-width:140px;}
+.kpi .val{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;color:var(--gold2);}
+.kpi .lbl{font-size:.72rem;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:.8px;}
+
+/* section */
+.sec{margin-bottom:36px;}
+.sec-hdr{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #ffffff0c;}
+.sec-hdr .ico{font-size:1.2rem;}
+.sec-hdr .ttl{font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:700;}
+.sec-hdr .cnt{margin-left:auto;font-size:.72rem;color:var(--muted);background:#fff08;padding:3px 9px;border-radius:999px;}
+
+/* table */
+.tw{overflow-x:auto;border-radius:var(--r);border:1px solid #ffffff0c;box-shadow:0 4px 24px #00000055;}
+table{width:100%;border-collapse:collapse;font-size:.85rem;}
+thead th{background:var(--s2);padding:11px 14px;text-align:left;font-size:.72rem;font-weight:500;text-transform:uppercase;letter-spacing:.9px;color:var(--muted);white-space:nowrap;}
+tbody tr{border-top:1px solid #ffffff08;transition:background .15s;}
+tbody tr:hover{background:#ffffff05;}
+td{padding:13px 14px;vertical-align:top;line-height:1.55;}
+
+/* Q num */
+.qn{font-weight:700;font-size:.76rem;color:var(--muted);white-space:nowrap;}
+
+/* question */
+.qt{font-weight:500;color:var(--text);}
+
+/* answer preview */
+.ans{font-size:.8rem;margin-top:6px;padding:7px 10px;background:#ffffff06;border-radius:5px;border-left:2px solid var(--gold);color:var(--gold2);}
+.ans b{color:#fff;}
+
+/* visual badge */
+.vb{display:inline-block;padding:3px 9px;border-radius:999px;font-size:.72rem;font-weight:500;white-space:nowrap;margin:2px 2px 2px 0;}
+.vb-bar   {background:#3b9edd18;color:var(--blue);border:1px solid #3b9edd35;}
+.vb-line  {background:#3db87a18;color:var(--green);border:1px solid #3db87a35;}
+.vb-card  {background:#c8952a18;color:var(--gold2);border:1px solid #c8952a35;}
+.vb-pie   {background:#d45c7818;color:var(--pink);border:1px solid #d45c7835;}
+.vb-mat   {background:#9b6fd418;color:var(--purple);border:1px solid #9b6fd435;}
+.vb-sca   {background:#2ec4b618;color:var(--teal);border:1px solid #2ec4b635;}
+.vb-map   {background:#ffffff10;color:#aaa;border:1px solid #ffffff20;}
+
+/* how-to */
+.ht{color:#a09080;font-size:.8rem;line-height:1.65;}
+.ht strong{color:var(--text);font-weight:500;}
+.f{display:inline;background:#ffffff0a;border:1px solid #ffffff14;border-radius:3px;padding:1px 5px;font-family:monospace;font-size:.78rem;color:var(--gold2);}
+
+/* left border accent */
+.rs td:first-child{border-left:3px solid var(--blue);}
+.rp td:first-child{border-left:3px solid var(--green);}
+.rst td:first-child{border-left:3px solid var(--gold);}
+.rc td:first-child{border-left:3px solid var(--pink);}
+.ra td:first-child{border-left:3px solid var(--purple);}
+
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.sec{animation:up .5s ease both;}
+.sec:nth-child(1){animation-delay:.05s}.sec:nth-child(2){animation-delay:.12s}
+.sec:nth-child(3){animation-delay:.18s}.sec:nth-child(4){animation-delay:.25s}
+.sec:nth-child(5){animation-delay:.32s}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <h1>🍫 Power BI — Real Questions from Your Data</h1>
+  <p>Every question answered with the actual numbers from your CSVs</p>
+  <div class="line"></div>
+</div>
+
+<!-- KPI Strip -->
+<div class="kpi-strip">
+  <div class="kpi"><div class="val">$25.5M</div><div class="lbl">Total Revenue</div></div>
+  <div class="kpi"><div class="val">$10.2M</div><div class="lbl">Total Profit</div></div>
+  <div class="kpi"><div class="val">40%</div><div class="lbl">Profit Margin</div></div>
+  <div class="kpi"><div class="val">1M</div><div class="lbl">Total Orders</div></div>
+  <div class="kpi"><div class="val">50K</div><div class="lbl">Customers</div></div>
+  <div class="kpi"><div class="val">2023–2024</div><div class="lbl">Date Range</div></div>
+</div>
+
+<!-- ═══════════════ SALES ═══════════════ -->
+<div class="sec">
+  <div class="sec-hdr">
+    <span class="ico">💵</span>
+    <span class="ttl" style="color:var(--blue)">Sales &amp; Profit</span>
+    <span class="cnt">5 questions</span>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>#</th><th>Question</th><th>Visual</th><th>How to Build in Power BI</th></tr></thead>
+    <tbody>
+
+      <tr class="rs">
+        <td class="qn">S1</td>
+        <td class="qt">What is the total revenue and total profit?
+          <div class="ans">Revenue = <b>$25,486,129</b> &nbsp;|&nbsp; Profit = <b>$10,194,565</b> &nbsp;|&nbsp; Margin = <b>40%</b></div>
+        </td>
+        <td><span class="vb vb-card">Card</span></td>
+        <td class="ht">
+          Insert 3 <strong>Card</strong> visuals.<br>
+          Card 1 → Field: <span class="f">SUM(Sales[revenue])</span><br>
+          Card 2 → Field: <span class="f">SUM(Sales[profit])</span><br>
+          Card 3 → New Measure: <span class="f">Margin = DIVIDE(SUM(Sales[profit]),SUM(Sales[revenue]))</span>
+        </td>
+      </tr>
+
+      <tr class="rs">
+        <td class="qn">S2</td>
+        <td class="qt">How did revenue change between 2023 and 2024?
+          <div class="ans">2023 = <b>$12,735,106</b> &nbsp;|&nbsp; 2024 = <b>$12,751,023</b> — almost identical growth</div>
+        </td>
+        <td><span class="vb vb-bar">Clustered Bar</span></td>
+        <td class="ht">
+          X-axis: <span class="f">Calendar[year]</span><br>
+          Y-axis: <span class="f">SUM(Sales[revenue])</span><br>
+          This shows the year-over-year comparison directly.
+        </td>
+      </tr>
+
+      <tr class="rs">
+        <td class="qn">S3</td>
+        <td class="qt">Which months have the highest revenue across both years?
+          <div class="ans">Top months: <b>Jan 2023 ($1.09M)</b>, Aug 2023, Jul 2024 — January is consistently peak</div>
+        </td>
+        <td><span class="vb vb-line">Line Chart</span></td>
+        <td class="ht">
+          X-axis: <span class="f">Calendar[date]</span> → set hierarchy to <strong>Month</strong><br>
+          Y-axis: <span class="f">SUM(Sales[revenue])</span><br>
+          Legend: <span class="f">Calendar[year]</span> to compare 2023 vs 2024 on same chart.
+        </td>
+      </tr>
+
+      <tr class="rs">
+        <td class="qn">S4</td>
+        <td class="qt">What is the average profit per order?
+          <div class="ans">1,000,000 orders → Avg profit per order ≈ <b>$10.19</b></div>
+        </td>
+        <td><span class="vb vb-card">Card</span></td>
+        <td class="ht">
+          New Measure: <span class="f">Avg Order Profit = DIVIDE(SUM(Sales[profit]), DISTINCTCOUNT(Sales[order_id]))</span><br>
+          Display in a <strong>Card</strong> visual.
+        </td>
+      </tr>
+
+      <tr class="rs">
+        <td class="qn">S5</td>
+        <td class="qt">Does giving a discount reduce profit significantly?
+          <div class="ans">No discount → avg profit <b>$10.81</b> &nbsp;|&nbsp; 10% off → <b>$9.71</b> &nbsp;|&nbsp; 20% off → <b>$8.64</b></div>
+        </td>
+        <td><span class="vb vb-bar">Bar Chart</span></td>
+        <td class="ht">
+          X-axis: <span class="f">Sales[discount]</span> (values: 0, 0.1, 0.15, 0.2)<br>
+          Y-axis: <span class="f">AVERAGE(Sales[profit])</span><br>
+          This clearly shows profit drops as discount increases.
+        </td>
+      </tr>
+
+    </tbody>
+  </table></div>
+</div>
+
+<!-- ═══════════════ PRODUCTS ═══════════════ -->
+<div class="sec">
+  <div class="sec-hdr">
+    <span class="ico">🍫</span>
+    <span class="ttl" style="color:var(--green)">Products</span>
+    <span class="cnt">4 questions</span>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>#</th><th>Question</th><th>Visual</th><th>How to Build in Power BI</th></tr></thead>
+    <tbody>
+
+      <tr class="rp">
+        <td class="qn">P1</td>
+        <td class="qt">Which brand generates the most revenue?
+          <div class="ans">🥇 <b>Ferrero $4.69M</b> → Cadbury $4.67M → Lindt $4.42M → Mars $4.15M → Godiva $3.79M → Hershey $3.52M</div>
+        </td>
+        <td><span class="vb vb-bar">Bar Chart</span></td>
+        <td class="ht">
+          Y-axis: <span class="f">Products[brand]</span><br>
+          X-axis: <span class="f">SUM(Sales[revenue])</span><br>
+          Sort descending → shows Ferrero at top.
+        </td>
+      </tr>
+
+      <tr class="rp">
+        <td class="qn">P2</td>
+        <td class="qt">Which chocolate category sells the most? (Praline, White, Dark, Truffle, Milk)
+          <div class="ans">🥇 <b>Praline $6.67M</b> → White $6.07M → Dark $5.30M → Truffle $3.92M → Milk $3.28M</div>
+        </td>
+        <td><span class="vb vb-pie">Donut Chart</span></td>
+        <td class="ht">
+          Legend: <span class="f">Products[category]</span><br>
+          Values: <span class="f">SUM(Sales[revenue])</span><br>
+          Use <strong>Donut Chart</strong> to show % share of each category.
+        </td>
+      </tr>
+
+      <tr class="rp">
+        <td class="qn">P3</td>
+        <td class="qt">What are the top 5 best-selling products by revenue?
+          <div class="ans"><b>Dark Choc 60%</b> ($131K) · Truffle Choc 80% ($131K) · Milk Choc 70% ($130K) · White Choc 90% ($130K) · Milk Choc 90% ($129K)</div>
+        </td>
+        <td><span class="vb vb-bar">Bar Chart</span></td>
+        <td class="ht">
+          Y-axis: <span class="f">Products[product_name]</span><br>
+          X-axis: <span class="f">SUM(Sales[revenue])</span><br>
+          Filters pane → <strong>Top N</strong> → Show top <strong>5</strong> by <span class="f">revenue</span>.
+        </td>
+      </tr>
+
+      <tr class="rp">
+        <td class="qn">P4</td>
+        <td class="qt">Which brand has the best profit margin?
+          <div class="ans">All brands share the same 40% margin — brand does NOT affect margin, only volume differs</div>
+        </td>
+        <td><span class="vb vb-mat">Matrix Table</span></td>
+        <td class="ht">
+          Insert a <strong>Matrix</strong> visual.<br>
+          Rows: <span class="f">Products[brand]</span><br>
+          Values: <span class="f">SUM(revenue)</span>, <span class="f">SUM(profit)</span>, Profit Margin measure.<br>
+          Add <strong>Conditional Formatting</strong> on the margin column.
+        </td>
+      </tr>
+
+    </tbody>
+  </table></div>
+</div>
+
+<!-- ═══════════════ STORES ═══════════════ -->
+<div class="sec">
+  <div class="sec-hdr">
+    <span class="ico">🏪</span>
+    <span class="ttl" style="color:var(--gold2)">Stores</span>
+    <span class="cnt">4 questions</span>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>#</th><th>Question</th><th>Visual</th><th>How to Build in Power BI</th></tr></thead>
+    <tbody>
+
+      <tr class="rst">
+        <td class="qn">ST1</td>
+        <td class="qt">Which country generates the most revenue?
+          <div class="ans">🥇 <b>Australia $6.38M</b> → Canada $4.59M → UK $4.06M → France $4.05M → USA $3.84M → Germany $2.56M</div>
+        </td>
+        <td><span class="vb vb-map">Map</span> <span class="vb vb-bar">Bar Chart</span></td>
+        <td class="ht">
+          <strong>Option 1 – Map:</strong> Location: <span class="f">Stores[country]</span> · Bubble size: <span class="f">SUM(revenue)</span><br>
+          <strong>Option 2 – Bar:</strong> Y-axis: <span class="f">Stores[country]</span> · X-axis: <span class="f">SUM(revenue)</span>, sorted descending.
+        </td>
+      </tr>
+
+      <tr class="rst">
+        <td class="qn">ST2</td>
+        <td class="qt">Which store type brings the most revenue? (Airport / Mall / Online / Retail)
+          <div class="ans">🥇 <b>Airport $7.61M</b> → Mall $6.63M → Online $6.39M → Retail $4.86M</div>
+        </td>
+        <td><span class="vb vb-pie">Donut Chart</span></td>
+        <td class="ht">
+          Legend: <span class="f">Stores[store_type]</span><br>
+          Values: <span class="f">SUM(Sales[revenue])</span><br>
+          Airport stores lead — likely due to having 30 stores vs Retail's 19.
+        </td>
+      </tr>
+
+      <tr class="rst">
+        <td class="qn">ST3</td>
+        <td class="qt">Which store type has the best revenue per store?
+          <div class="ans">Retail has only 19 stores but $4.86M → <b>$255K per store</b> — highest efficiency</div>
+        </td>
+        <td><span class="vb vb-bar">Bar Chart</span></td>
+        <td class="ht">
+          New Measure: <span class="f">Rev per Store = DIVIDE(SUM(Sales[revenue]), DISTINCTCOUNT(Sales[store_id]))</span><br>
+          X-axis: <span class="f">Stores[store_type]</span> · Y-axis: the new measure.
+        </td>
+      </tr>
+
+      <tr class="rst">
+        <td class="qn">ST4</td>
+        <td class="qt">What is the revenue split between all 6 countries over time?
+          <div class="ans">Australia consistently leads. Use a stacked chart to see each country's monthly contribution.</div>
+        </td>
+        <td><span class="vb vb-line">Stacked Area</span></td>
+        <td class="ht">
+          X-axis: <span class="f">Calendar[date]</span> (Month level)<br>
+          Y-axis: <span class="f">SUM(Sales[revenue])</span><br>
+          Legend: <span class="f">Stores[country]</span><br>
+          Use <strong>Stacked Area Chart</strong> to show all 6 countries over time.
+        </td>
+      </tr>
+
+    </tbody>
+  </table></div>
+</div>
+
+<!-- ═══════════════ CUSTOMERS ═══════════════ -->
+<div class="sec">
+  <div class="sec-hdr">
+    <span class="ico">👥</span>
+    <span class="ttl" style="color:var(--pink)">Customers</span>
+    <span class="cnt">4 questions</span>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>#</th><th>Question</th><th>Visual</th><th>How to Build in Power BI</th></tr></thead>
+    <tbody>
+
+      <tr class="rc">
+        <td class="qn">C1</td>
+        <td class="qt">Do loyalty members spend more than non-members?
+          <div class="ans">Members = <b>$12,773,040</b> &nbsp;|&nbsp; Non-members = <b>$12,713,088</b> — nearly <b>equal</b>, loyalty has no big impact</div>
+        </td>
+        <td><span class="vb vb-bar">Bar Chart</span></td>
+        <td class="ht">
+          X-axis: <span class="f">Customers[loyalty_member]</span> (0 / 1)<br>
+          Y-axis: <span class="f">SUM(Sales[revenue])</span><br>
+          Rename labels in data view: 0 = "Non-Member", 1 = "Member".
+        </td>
+      </tr>
+
+      <tr class="rc">
+        <td class="qn">C2</td>
+        <td class="qt">Is there a revenue difference between male and female customers?
+          <div class="ans">Male = <b>$12,856,025</b> &nbsp;|&nbsp; Female = <b>$12,630,104</b> — almost <b>50/50 split</b></div>
+        </td>
+        <td><span class="vb vb-pie">Donut Chart</span></td>
+        <td class="ht">
+          Legend: <span class="f">Customers[gender]</span><br>
+          Values: <span class="f">SUM(Sales[revenue])</span><br>
+          A Donut Chart clearly shows the near-equal 50/50 gender split.
+        </td>
+      </tr>
+
+      <tr class="rc">
+        <td class="qn">C3</td>
+        <td class="qt">How many customers joined each year?
+          <div class="ans">join_date spans multiple years — shows customer acquisition growth trend over time</div>
+        </td>
+        <td><span class="vb vb-line">Line Chart</span></td>
+        <td class="ht">
+          X-axis: <span class="f">Customers[join_date]</span> → set to <strong>Year/Month</strong> level<br>
+          Y-axis: <span class="f">COUNT(Customers[customer_id])</span><br>
+          Use <strong>Line Chart</strong> to show acquisition trend.
+        </td>
+      </tr>
+
+      <tr class="rc">
+        <td class="qn">C4</td>
+        <td class="qt">How many total loyalty vs non-loyalty customers do we have?
+          <div class="ans">Loyalty members = <b>25,104</b> (50.2%) &nbsp;|&nbsp; Non-members = <b>24,896</b> (49.8%)</div>
+        </td>
+        <td><span class="vb vb-card">Card</span> <span class="vb vb-pie">Pie</span></td>
+        <td class="ht">
+          Card: <span class="f">COUNTROWS(FILTER(Customers, Customers[loyalty_member]=1))</span><br>
+          Or Pie Chart: Legend: <span class="f">Customers[loyalty_member]</span> · Values: <span class="f">COUNT(customer_id)</span>
+        </td>
+      </tr>
+
+    </tbody>
+  </table></div>
+</div>
+
+<!-- ═══════════════ ADVANCED ═══════════════ -->
+<div class="sec">
+  <div class="sec-hdr">
+    <span class="ico">🎯</span>
+    <span class="ttl" style="color:var(--purple)">Advanced &amp; Insight Questions</span>
+    <span class="cnt">4 questions</span>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>#</th><th>Question</th><th>Visual</th><th>How to Build in Power BI</th></tr></thead>
+    <tbody>
+
+      <tr class="ra">
+        <td class="qn">A1</td>
+        <td class="qt">What is the revenue and profit by brand AND category together?
+          <div class="ans">Shows which brand × category combo is the most valuable (e.g. Ferrero Praline vs Cadbury Dark)</div>
+        </td>
+        <td><span class="vb vb-mat">Matrix</span></td>
+        <td class="ht">
+          Insert a <strong>Matrix</strong> visual.<br>
+          Rows: <span class="f">Products[brand]</span> · Columns: <span class="f">Products[category]</span><br>
+          Values: <span class="f">SUM(Sales[revenue])</span><br>
+          Enable <strong>Conditional Formatting</strong> → Color scale on values.
+        </td>
+      </tr>
+
+      <tr class="ra">
+        <td class="qn">A2</td>
+        <td class="qt">Which store type + country combination performs best?
+          <div class="ans">E.g. Airport stores in Australia vs Mall stores in Canada — find the winning combination</div>
+        </td>
+        <td><span class="vb vb-mat">Matrix</span></td>
+        <td class="ht">
+          Insert a <strong>Matrix</strong> visual.<br>
+          Rows: <span class="f">Stores[country]</span> · Columns: <span class="f">Stores[store_type]</span><br>
+          Values: <span class="f">SUM(Sales[revenue])</span>
+        </td>
+      </tr>
+
+      <tr class="ra">
+        <td class="qn">A3</td>
+        <td class="qt">What % of orders have a discount applied?
+          <div class="ans">625,128 orders (62.5%) had NO discount · 374,872 orders (37.5%) had a discount of 10–20%</div>
+        </td>
+        <td><span class="vb vb-pie">Donut Chart</span></td>
+        <td class="ht">
+          New Column: <span class="f">Has Discount = IF(Sales[discount]>0, "Discounted", "Full Price")</span><br>
+          Legend: <span class="f">Has Discount</span> · Values: <span class="f">COUNT(Sales[order_id])</span>
+        </td>
+      </tr>
+
+      <tr class="ra">
+        <td class="qn">A4</td>
+        <td class="qt">Which quantity level (1–5 units) generates the most total revenue?
+          <div class="ans">Quantity is evenly distributed 1–5, but higher qty orders produce more revenue per order</div>
+        </td>
+        <td><span class="vb vb-bar">Bar Chart</span></td>
+        <td class="ht">
+          X-axis: <span class="f">Sales[quantity]</span> (values 1,2,3,4,5)<br>
+          Y-axis: <span class="f">SUM(Sales[revenue])</span><br>
+          Also add a second Y: <span class="f">SUM(Sales[profit])</span> as a line to compare.
+        </td>
+      </tr>
+
+    </tbody>
+  </table></div>
+</div>
+
+<div style="text-align:center;margin-top:48px;color:var(--muted);font-size:.78rem;">
+  🍫 Based on 1,000,000 real orders · $25.5M revenue · 6 countries · 2023–2024
+</div>
+
+</body>
+</html>
